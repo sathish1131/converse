@@ -31,7 +31,12 @@ class ConversationViewModel(application: Application) : AndroidViewModel(applica
     fun messages(conversationId: Long?): Flow<List<Message>> =
         conversationId?.let(repository::observeMessages) ?: emptyFlow()
 
-    suspend fun send(input: String, source: Language, target: Language) {
+    suspend fun send(
+        input: String,
+        source: Language,
+        target: Language,
+        translated: String
+    ) {
         val message = input.trim()
         if (message.isEmpty()) return
 
@@ -41,10 +46,11 @@ class ConversationViewModel(application: Application) : AndroidViewModel(applica
                 input = message,
                 source = source,
                 target = target,
-                translated = message,
-                transliterated = message
+                translated = translated,
+                transliterated = ""
             )
             _activeConversationId.value = savedId
+            _conversationVersion.value += 1
         }
     }
 

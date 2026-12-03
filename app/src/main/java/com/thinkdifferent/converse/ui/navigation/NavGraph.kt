@@ -7,15 +7,18 @@ import androidx.navigation.compose.composable
 import com.thinkdifferent.converse.ui.screens.HistoryScreen
 import com.thinkdifferent.converse.ui.screens.HomeScreen
 import com.thinkdifferent.converse.ui.screens.SettingScreen
+import com.thinkdifferent.converse.ui.state.TranslationState
 import com.thinkdifferent.converse.ui.viewmodel.ConversationViewModel
 import com.thinkdifferent.converse.ui.viewmodel.LanguageViewModel
+import com.thinkdifferent.converse.domain.enum.Language
 
 @Composable
 fun NavGraph(
     navController: NavHostController,
     languageViewModel: LanguageViewModel,
     conversationViewModel: ConversationViewModel,
-    onLanguageSettingsSaved: () -> Unit,
+    translationState: TranslationState,
+    onLanguageSettingsSaved: (Language, Language) -> Unit,
     onConversationSelected: (Long) -> Unit
 ) {
     NavHost(
@@ -36,6 +39,7 @@ fun NavGraph(
         composable(Screen.Settings.route) {
             SettingScreen(
                 languageViewModel = languageViewModel,
+                translationState = translationState,
                 onSave = onLanguageSettingsSaved
             )
         }

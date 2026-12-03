@@ -4,8 +4,9 @@ enum class Language(
     val displayName: String,
     val code: String
 ) {
-    ENGLISH("English", "eng"),
-    HINDI("Hindi", "hin"),
-    KANNADA("Kannada", "kan"),
-    MALAYALAM("Malayalam", "mal")
+    ENGLISH("English", "en"),
+    HINDI("Hindi", "hi"),
+    KANNADA("Kannada", "kn"),
+    TELUGU("Telugu", "te"),
+    TAMIL("Tamil", "ta")
 }

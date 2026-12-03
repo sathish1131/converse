@@ -5,10 +5,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -34,6 +39,7 @@ import com.thinkdifferent.converse.ui.navigation.Screen
 import com.thinkdifferent.converse.ui.theme.ConverseTheme
 import com.thinkdifferent.converse.ui.viewmodel.ConversationViewModel
 import com.thinkdifferent.converse.ui.viewmodel.LanguageViewModel
+import com.thinkdifferent.converse.ui.viewmodel.TranslationViewModel
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -60,8 +66,10 @@ fun ConverseApp() {
     val scope = rememberCoroutineScope()
     val languageViewModel: LanguageViewModel = viewModel()
     val conversationViewModel: ConversationViewModel = viewModel()
+    val translationViewModel: TranslationViewModel = viewModel()
     val languageState by languageViewModel.state.collectAsState()
     val conversationVersion by conversationViewModel.conversationVersion.collectAsState()
+    val translationState by translationViewModel.state.collectAsState()
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     val home = currentRoute == Screen.Home.route
     ModalNavigationDrawer(
@@ -107,18 +115,39 @@ fun ConverseApp() {
                 },
                 bottomBar = {
                     if (home) {
-                        InputSection(
-                            resetKey = conversationVersion,
-                            onSend = { text ->
-                                scope.launch {
-                                    conversationViewModel.send(
-                                        input = text,
-                                        source = languageState.source,
-                                        target = languageState.target
-                                    )
-                                }
+                        Column {
+                            if (translationState.isBusy) {
+                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                             }
-                        )
+                            translationState.errorMessage?.let { error ->
+                                Text(
+                                    text = error,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                            InputSection(
+                                resetKey = conversationVersion,
+                                isBusy = translationState.isBusy,
+                                onSend = { text ->
+                                    scope.launch {
+                                        val translated = translationViewModel.translate(
+                                            text = text,
+                                            source = languageState.source,
+                                            target = languageState.target
+                                        )
+                                        if (translated != null) {
+                                            conversationViewModel.send(
+                                                input = text,
+                                                source = languageState.source,
+                                                target = languageState.target,
+                                                translated = translated
+                                            )
+                                        }
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
             ) { innerPadding ->
@@ -129,9 +158,13 @@ fun ConverseApp() {
                         navController = navController,
                         languageViewModel = languageViewModel,
                         conversationViewModel = conversationViewModel,
-                        onLanguageSettingsSaved = {
+                        translationState = translationState,
+                        onLanguageSettingsSaved = { source, target ->
                             scope.launch {
-                                conversationViewModel.startNewConversation()
+                                if (translationViewModel.prepare(source, target)) {
+                                    languageViewModel.update(source, target)
+                                    conversationViewModel.startNewConversation()
+                                }
                             }
                         },
                         onConversationSelected = { conversationId ->

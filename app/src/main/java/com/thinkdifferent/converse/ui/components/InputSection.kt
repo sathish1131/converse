@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun InputSection(
     resetKey: Int = 0,
+    isBusy: Boolean = false,
     onSend: (String) -> Unit = {},
     onVoiceInputClick: () -> Unit = {}
 ) {
@@ -58,6 +60,7 @@ fun InputSection(
             BasicTextField(
                 value = text,
                 onValueChange = { text = it },
+                enabled = !isBusy,
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp, max = 120.dp)
@@ -80,6 +83,7 @@ fun InputSection(
             )
             IconButton(
                 onClick = onVoiceInputClick,
+                enabled = !isBusy,
                 modifier = Modifier.padding(bottom = 2.dp)
             ) {
                 Icon(
@@ -93,10 +97,9 @@ fun InputSection(
                     val message = text.trim()
                     if (message.isNotEmpty()) {
                         onSend(message)
-                        text = ""
                     }
                 },
-                enabled = text.isNotBlank(),
+                enabled = text.isNotBlank() && !isBusy,
                 modifier = Modifier.padding(bottom = 2.dp)
             ) {
                 Surface(
@@ -107,16 +110,24 @@ fun InputSection(
                         MaterialTheme.colorScheme.surfaceVariant
                     }
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Send,
-                        contentDescription = "Send message",
-                        modifier = Modifier.padding(10.dp),
-                        tint = if (text.isNotBlank()) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                    )
+                    if (isBusy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.padding(10.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            contentDescription = "Send message",
+                            modifier = Modifier.padding(10.dp),
+                            tint = if (text.isNotBlank()) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
                 }
             }
         }

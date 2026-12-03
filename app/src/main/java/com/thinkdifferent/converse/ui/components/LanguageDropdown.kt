@@ -22,13 +22,14 @@ fun LanguageDropdown(
     label: String,
     current: Language,
     onSelected: (Language) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     var expanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = {
-            expanded = !expanded
+            if (enabled) expanded = !expanded
         },
         modifier = modifier.fillMaxWidth()
     ) {
@@ -36,6 +37,7 @@ fun LanguageDropdown(
             value = current.displayName,
             onValueChange = {},
             readOnly = true,
+            enabled = enabled,
             label = { Text(label) },
             trailingIcon = {
                 ExposedDropdownMenuDefaults.TrailingIcon(

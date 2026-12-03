@@ -30,14 +30,12 @@ class LanguageViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun update(source: Language, target: Language) {
+    suspend fun update(source: Language, target: Language) {
         val languageState = LanguageState(source, target)
+        repository.update(source, target)
         hasSessionChanges = true
         _state.value = languageState
         _savedState.value = languageState
-        viewModelScope.launch {
-            repository.update(source, target)
-        }
     }
 
     fun reverse() {
