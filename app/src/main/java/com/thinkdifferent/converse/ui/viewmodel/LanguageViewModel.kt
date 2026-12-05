@@ -38,6 +38,11 @@ class LanguageViewModel(application: Application) : AndroidViewModel(application
         _savedState.value = languageState
     }
 
+    fun select(source: Language, target: Language) {
+        hasSessionChanges = true
+        _state.value = LanguageState(source, target)
+    }
+
     fun reverse() {
         hasSessionChanges = true
         _state.update {

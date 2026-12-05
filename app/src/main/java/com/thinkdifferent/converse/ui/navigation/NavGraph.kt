@@ -18,6 +18,8 @@ fun NavGraph(
     languageViewModel: LanguageViewModel,
     conversationViewModel: ConversationViewModel,
     translationState: TranslationState,
+    selectionResetKey: Int,
+    onClearSelection: () -> Unit,
     onLanguageSettingsSaved: (Language, Language) -> Unit,
     onConversationSelected: (Long) -> Unit
 ) {
@@ -26,7 +28,11 @@ fun NavGraph(
         startDestination = Screen.Home.route
     ) {
         composable(Screen.Home.route) {
-            HomeScreen(conversationViewModel = conversationViewModel)
+            HomeScreen(
+                conversationViewModel = conversationViewModel,
+                selectionResetKey = selectionResetKey,
+                onClearSelection = onClearSelection
+            )
         }
         composable(Screen.History.route) {
             HistoryScreen(

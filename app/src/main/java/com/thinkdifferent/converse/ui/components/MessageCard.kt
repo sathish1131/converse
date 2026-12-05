@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -19,17 +21,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.thinkdifferent.converse.domain.model.Message
 
 @Composable
 fun MessageCard(
     message: Message,
-    onAudioClick: () -> Unit
+    onAudioClick: () -> Unit,
+    selectionResetKey: Int,
+    onClearSelection: () -> Unit
 ) {
     Card(
+        onClick = onClearSelection,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
@@ -49,15 +57,33 @@ fun MessageCard(
                     shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.secondaryContainer
                 ) {
-                    Text(
-                        text = "${message.source.displayName}  →  ${message.target.displayName}",
+                    Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = message.source.displayName,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                        Icon(
+                            imageVector = Icons.Default.SwapHoriz,
+                            contentDescription = null,
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                        Text(
+                            text = message.target.displayName,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
                 }
                 IconButton(
-                    onClick = onAudioClick
+                    onClick = {
+                        onClearSelection()
+                        onAudioClick()
+                    }
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayCircle,
@@ -67,8 +93,9 @@ fun MessageCard(
                 }
             }
             Spacer(modifier = Modifier.height(4.dp))
-            Text(
+            SelectableText(
                 text = message.input,
+                selectionResetKey = selectionResetKey,
                 style = MaterialTheme.typography.bodyLarge
             )
             Spacer(modifier = Modifier.height(14.dp))
@@ -80,8 +107,9 @@ fun MessageCard(
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(3.dp))
-            Text(
+            SelectableText(
                 text = message.translated,
+                selectionResetKey = selectionResetKey,
                 style = MaterialTheme.typography.bodyLarge
             )
             if (message.transliterated.isNotBlank()) {
@@ -92,12 +120,31 @@ fun MessageCard(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(3.dp))
-                Text(
+                SelectableText(
                     text = message.transliterated,
+                    selectionResetKey = selectionResetKey,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun SelectableText(
+    text: String,
+    selectionResetKey: Int,
+    style: TextStyle,
+    color: Color = MaterialTheme.colorScheme.onSurface
+) {
+    key(selectionResetKey) {
+        SelectionContainer {
+            Text(
+                text = text,
+                style = style,
+                color = color
+            )
         }
     }
 }

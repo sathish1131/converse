@@ -3,7 +3,9 @@ package com.thinkdifferent.converse.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,12 +19,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.thinkdifferent.converse.ui.components.MessageCard
 import com.thinkdifferent.converse.ui.viewmodel.ConversationViewModel
 
 @Composable
-fun HomeScreen(conversationViewModel: ConversationViewModel) {
+fun HomeScreen(
+    conversationViewModel: ConversationViewModel,
+    selectionResetKey: Int,
+    onClearSelection: () -> Unit
+) {
     val conversationId by conversationViewModel.activeConversationId.collectAsState()
     val messages by produceState(
         initialValue = emptyList(),
@@ -32,10 +39,21 @@ fun HomeScreen(conversationViewModel: ConversationViewModel) {
         conversationViewModel.messages(conversationId).collect { value = it }
     }
     val listState = rememberLazyListState()
+    val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
-    LaunchedEffect(messages.size) {
+    LaunchedEffect(messages.size, keyboardVisible) {
         if (messages.isNotEmpty()) {
             listState.animateScrollToItem(messages.lastIndex)
+            val layoutInfo = listState.layoutInfo
+            val lastItem = listState.layoutInfo.visibleItemsInfo
+                .firstOrNull { it.index == messages.lastIndex }
+            val viewportHeight = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
+            lastItem?.let {
+                listState.animateScrollToItem(
+                    index = messages.lastIndex,
+                    scrollOffset = it.size - viewportHeight
+                )
+            }
         }
     }
 
@@ -60,7 +78,9 @@ fun HomeScreen(conversationViewModel: ConversationViewModel) {
             items(messages, key = { it.id }) { message ->
                 MessageCard(
                     message = message,
-                    onAudioClick = {}
+                    onAudioClick = {},
+                    selectionResetKey = selectionResetKey,
+                    onClearSelection = onClearSelection
                 )
             }
         }
